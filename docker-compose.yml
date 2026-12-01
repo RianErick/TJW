@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: eventif-db
+    environment:
+      POSTGRES_DB: eventif
+      POSTGRES_USER: eventif
+      POSTGRES_PASSWORD: eventif
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - eventif-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventif -d eventif"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.5.5
+    container_name: eventif-keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # O navegador acessa o Keycloak por localhost:8180; a aplicação, pela rede interna (keycloak:8080).
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./keycloak/eventif-realm.json:/opt/keycloak/data/import/eventif-realm.json:ro
+
+  app:
+    build: .
+    container_name: eventif-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/eventif
+      DB_USER: eventif
+      DB_PASSWORD: eventif
+      SPRING_PROFILES_ACTIVE: keycloak
+      KEYCLOAK_PUBLIC_URL: http://localhost:8180
+      KEYCLOAK_INTERNAL_URL: http://keycloak:8080
+      KEYCLOAK_CLIENT_SECRET: eventif-dev-secret
+      THYMELEAF_CACHE: "true"
+    ports:
+      - "8080:8080"
+
+volumes:
+  eventif-db:

@@ -129,7 +129,7 @@ public class OrganizadorController {
     @GetMapping("/eventos/{eventoId}/atividades/nova")
     public String novaAtividade(@PathVariable Long eventoId, Authentication auth, Model model) {
         Evento evento = eventoService.buscarDoOrganizador(eventoId, auth.getName());
-        return formularioAtividade(model, new AtividadeForm(), evento, null);
+        return formularioAtividade(model, atividadeService.sugerirHorario(evento), evento, null);
     }
 
     @PostMapping("/eventos/{eventoId}/atividades")

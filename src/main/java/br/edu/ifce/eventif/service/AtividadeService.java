@@ -12,22 +12,96 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
 @Service
 public class AtividadeService {
 
+    /** Janela do dia em que as sugestões de horário são feitas. */
+    static final LocalTime PRIMEIRO_HORARIO = LocalTime.of(8, 0);
+    static final LocalTime ULTIMO_HORARIO = LocalTime.of(22, 0);
+    static final Duration DURACAO_PADRAO = Duration.ofHours(2);
+    static final int VAGAS_PADRAO = 30;
+
     private final AtividadeRepository atividadeRepository;
     private final InscricaoRepository inscricaoRepository;
     private final EventoService eventoService;
+    private final Clock clock;
 
     public AtividadeService(AtividadeRepository atividadeRepository,
                             InscricaoRepository inscricaoRepository,
-                            EventoService eventoService) {
+                            EventoService eventoService,
+                            Clock clock) {
         this.atividadeRepository = atividadeRepository;
         this.inscricaoRepository = inscricaoRepository;
         this.eventoService = eventoService;
+        this.clock = clock;
+    }
+
+    /**
+     * Pré-preenche o formulário de nova atividade com o próximo horário livre dentro do evento:
+     * logo após a última atividade cadastrada (ou às 8h do primeiro dia), com 2 horas de duração,
+     * nunca no passado e sem passar das 22h. Se o evento não tem mais espaço, os horários ficam vazios.
+     */
+    public AtividadeForm sugerirHorario(Evento evento) {
+        AtividadeForm form = new AtividadeForm();
+        form.setVagas(VAGAS_PADRAO);
+
+        LocalDateTime agora = LocalDateTime.now(clock);
+        LocalDateTime inicio = evento.getAtividades().stream()
+                .map(Atividade::getFim)
+                .max(Comparator.naturalOrder())
+                .map(AtividadeService::proximaHoraCheia)
+                .orElse(evento.getDataInicio().atTime(PRIMEIRO_HORARIO));
+        if (inicio.isBefore(agora)) {
+            inicio = proximaHoraCheia(agora);
+        }
+        if (inicio.toLocalDate().isBefore(evento.getDataInicio())) {
+            inicio = evento.getDataInicio().atTime(PRIMEIRO_HORARIO);
+        }
+        inicio = dentroDoExpediente(inicio);
+
+        if (inicio.toLocalDate().isAfter(evento.getDataFim())) {
+            // Depois da última atividade não cabe mais nada: sugere o primeiro horário possível do evento.
+            inicio = dentroDoExpediente(maisTarde(evento.getDataInicio().atTime(PRIMEIRO_HORARIO),
+                    proximaHoraCheia(agora)));
+            if (inicio.toLocalDate().isAfter(evento.getDataFim())) {
+                return form; // evento já passou: sem sugestão
+            }
+        }
+        form.setInicio(inicio);
+        form.setFim(inicio.plus(DURACAO_PADRAO));
+        form.setCargaHoraria((int) DURACAO_PADRAO.toHours());
+        return form;
+    }
+
+    /** Antes das 8h vai para as 8h do mesmo dia; se terminaria depois das 22h, vai para as 8h do dia seguinte. */
+    private static LocalDateTime dentroDoExpediente(LocalDateTime inicio) {
+        if (inicio.toLocalTime().isBefore(PRIMEIRO_HORARIO)) {
+            return inicio.toLocalDate().atTime(PRIMEIRO_HORARIO);
+        }
+        LocalDateTime limite = inicio.toLocalDate().atTime(ULTIMO_HORARIO);
+        if (inicio.plus(DURACAO_PADRAO).isAfter(limite)) {
+            return inicio.toLocalDate().plusDays(1).atTime(PRIMEIRO_HORARIO);
+        }
+        return inicio;
+    }
+
+    /** 10:00 continua 10:00; 10:20 vira 11:00. */
+    static LocalDateTime proximaHoraCheia(LocalDateTime horario) {
+        LocalDateTime hora = horario.truncatedTo(ChronoUnit.HOURS);
+        return hora.equals(horario) ? hora : hora.plusHours(1);
+    }
+
+    private static LocalDateTime maisTarde(LocalDateTime a, LocalDateTime b) {
+        return a.isAfter(b) ? a : b;
     }
 
     /** RS05: a atividade só é acessível ao organizador dono do evento. */

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Criar conta')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecalho}"></header>
+
+<main class="container py-4">
+    <div class="auth-wrap">
+        <div class="cartao p-4 p-md-5">
+            <h1 class="h3 mb-1">Criar conta</h1>
+            <p class="texto-suave mb-4">Sua conta começa como participante.</p>
+
+            <!-- RI02: th:object/th:field com mensagens de validação por campo -->
+            <form th:action="@{/cadastro}" th:object="${cadastroForm}" method="post" novalidate>
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+                    <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                </div>
+                <div class="mb-3">
+                    <label for="nome" class="form-label">Nome completo</label>
+                    <input type="text" th:field="*{nome}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{nome}"></div>
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                </div>
+                <div class="mb-3">
+                    <label for="senha" class="form-label">Senha</label>
+                    <input type="password" th:field="*{senha}" class="form-control" th:errorclass="is-invalid"
+                           autocomplete="new-password">
+                    <div class="invalid-feedback" th:errors="*{senha}"></div>
+                </div>
+                <div class="mb-4">
+                    <label for="confirmacaoSenha" class="form-label">Confirme a senha</label>
+                    <input type="password" th:field="*{confirmacaoSenha}" class="form-control"
+                           th:errorclass="is-invalid" autocomplete="new-password">
+                    <div class="invalid-feedback" th:errors="*{confirmacaoSenha}"></div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Criar conta</button>
+            </form>
+            <p class="text-center mt-4 mb-0 small">Já tem conta? <a th:href="@{/login}">Entrar</a></p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inscritos e presença')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecalho}"></header>
+
+<main class="container py-4" style="max-width: 900px">
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+    <nav class="small mb-3">
+        <a th:href="@{/organizador/eventos/{id}/atividades(id=${atividade.evento.id})}"><i class="bi bi-arrow-left"></i>
+            <span th:text="${atividade.evento.titulo}">Evento</span></a>
+    </nav>
+
+    <h1 class="mb-1" th:text="${atividade.titulo}">Atividade</h1>
+    <p class="texto-suave mb-4">
+        <span th:text="${atividade.tipo.descricao}"></span> ·
+        <span th:text="${#temporals.format(atividade.inicio, 'dd/MM/yyyy HH:mm')} + ' – ' + ${#temporals.format(atividade.fim, 'HH:mm')}"></span> ·
+        <span th:text="${inscricoes.size()} + ' de ' + ${atividade.vagas} + ' vagas ocupadas'"></span>
+    </p>
+
+    <div th:if="${inscricoes.empty}" class="cartao p-5 text-center texto-suave">Nenhum inscrito ainda.</div>
+
+    <!-- RF08: presença marcada por checkboxes -->
+    <form th:unless="${inscricoes.empty}" th:action="@{/organizador/atividades/{id}/presenca(id=${atividade.id})}"
+          method="post" class="cartao">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr><th style="width: 6rem">Presente</th><th>Participante</th><th>Email</th><th>Inscrito em</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="i : ${inscricoes}">
+                    <td>
+                        <input class="form-check-input fs-5" type="checkbox" name="presentes"
+                               th:value="${i.id}" th:checked="${i.presente}" th:id="'presente-' + ${i.id}"
+                               th:disabled="${atividade.evento.rascunho}">
+                    </td>
+                    <td><label th:for="'presente-' + ${i.id}" class="fw-semibold" th:text="${i.usuario.nome}"></label></td>
+                    <td class="small texto-suave" th:text="${i.usuario.email}"></td>
+                    <td class="small" th:text="${#temporals.format(i.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="p-3 border-top d-flex justify-content-between align-items-center">
+            <span class="small texto-suave">Desmarcados ficam como ausentes.</span>
+            <button type="submit" class="btn btn-primary" th:disabled="${atividade.evento.rascunho}">Salvar presença</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

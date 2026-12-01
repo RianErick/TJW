@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${evento.titulo})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecalho}"></header>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <nav class="small mb-3"><a th:href="@{/}"><i class="bi bi-arrow-left"></i> Todos os eventos</a></nav>
+
+    <section class="cartao p-4 p-lg-5 mb-4">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="categoria-tag" th:text="${evento.categoria.nome}">Categoria</span>
+            <span th:replace="~{fragments/layout :: status(${evento.status})}"></span>
+        </div>
+        <h1 class="mb-3" th:text="${evento.titulo}">Título</h1>
+        <p class="lead texto-suave" th:text="${evento.descricao}">Descrição</p>
+        <div class="d-flex flex-wrap gap-4 texto-suave">
+            <span><i class="bi bi-geo-alt"></i> <span th:text="${evento.local}"></span></span>
+            <span><i class="bi bi-calendar3"></i>
+                <span th:text="${#temporals.format(evento.dataInicio, 'dd/MM/yyyy')}"></span> a
+                <span th:text="${#temporals.format(evento.dataFim, 'dd/MM/yyyy')}"></span></span>
+            <span><i class="bi bi-person-badge"></i> Organização:
+                <span th:text="${evento.organizador.nome}"></span></span>
+        </div>
+    </section>
+
+    <div th:if="${evento.encerrado}" class="alert alert-secondary">
+        Este evento foi encerrado.
+        <span sec:authorize="hasRole('PARTICIPANTE')">
+            Se você teve presença, veja o certificado em
+            <a th:href="@{/minhas-inscricoes}">Minhas inscrições</a>.
+        </span>
+    </div>
+
+    <div sec:authorize="isAnonymous()" th:if="${evento.publicado}" class="alert alert-light border">
+        <a th:href="@{/login}">Entre</a> ou <a th:href="@{/cadastro}">crie uma conta</a> para se inscrever nas atividades.
+    </div>
+
+    <!-- RF10: atividades com vagas restantes -->
+    <h2 class="h4 mb-3">Programação</h2>
+    <div class="d-flex flex-column gap-3">
+        <article th:each="a : ${evento.atividades}" class="cartao atividade p-3 p-md-4"
+                 th:classappend="${a.esgotada} ? 'esgotada'"
+                 th:with="inscricao=${minhasInscricoes.get(a.id)}">
+            <div class="row g-3 align-items-center">
+                <div class="col-lg-7">
+                    <div class="small fw-semibold text-uppercase texto-suave" th:text="${a.tipo.descricao}">Palestra</div>
+                    <h3 class="h5 mb-1" th:text="${a.titulo}">Título</h3>
+                    <div class="small texto-suave">
+                        <i class="bi bi-mic"></i> <span th:text="${a.ministrante}"></span>
+                        <span class="mx-2">·</span>
+                        <i class="bi bi-clock"></i>
+                        <span th:text="${#temporals.format(a.inicio, 'dd/MM HH:mm')} + ' – ' + ${#temporals.format(a.fim, 'HH:mm')}"></span>
+                        <span class="mx-2">·</span>
+                        <span th:text="${a.cargaHoraria} + 'h'"></span>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="small mb-1">
+                        <strong th:text="${a.vagasRestantes}">10</strong>
+                        <span th:text="${a.vagasRestantes == 1} ? 'vaga restante' : 'vagas restantes'"></span>
+                        <span class="texto-suave" th:text="'de ' + ${a.vagas}"></span>
+                    </div>
+                    <div class="vagas-barra">
+                        <div th:style="'width:' + ${(a.vagas - a.vagasRestantes) * 100 / a.vagas} + '%'"></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-2 text-sm-end">
+                    <th:block sec:authorize="hasRole('PARTICIPANTE')" th:if="${evento.publicado}">
+                        <span th:if="${inscricao != null}" class="badge text-bg-success p-2">
+                            <i class="bi bi-check2"></i> Inscrito
+                        </span>
+                        <form th:if="${inscricao == null}" th:action="@{/inscricoes/atividade/{id}(id=${a.id})}"
+                              method="post">
+                            <button type="submit" class="btn btn-primary btn-sm w-100"
+                                    th:disabled="${a.esgotada or a.jaComecou()}"
+                                    th:text="${a.esgotada} ? 'Esgotada' : (${a.jaComecou()} ? 'Já começou' : 'Inscrever-se')">
+                                Inscrever-se
+                            </button>
+                        </form>
+                    </th:block>
+                    <span th:if="${a.esgotada}" sec:authorize="!hasRole('PARTICIPANTE')"
+                          class="badge text-bg-danger">Esgotada</span>
+                </div>
+            </div>
+        </article>
+        <p th:if="${evento.atividades.empty}" class="texto-suave">Nenhuma atividade cadastrada.</p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

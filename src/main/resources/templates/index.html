@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Eventos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecalho}"></header>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <section class="hero mb-4">
+        <h1 class="mb-2">Eventos acadêmicos do IFCE</h1>
+        <p class="mb-3">Semanas de curso, congressos e jornadas em um só lugar. Inscreva-se nas atividades,
+            acompanhe sua presença e emita seu certificado.</p>
+        <a sec:authorize="isAnonymous()" th:href="@{/cadastro}" class="btn btn-light fw-semibold">
+            Criar minha conta
+        </a>
+    </section>
+
+    <!-- RF09: filtro por categoria -->
+    <div class="filtro d-flex flex-wrap gap-2 mb-4" aria-label="Filtrar por categoria">
+        <a th:href="@{/}" class="btn btn-sm"
+           th:classappend="${categoriaSelecionada == null} ? 'btn-primary' : 'btn-outline-primary'">Todas</a>
+        <a th:each="c : ${categorias}" th:href="@{/(categoria=${c.id})}" class="btn btn-sm"
+           th:classappend="${categoriaSelecionada == c.id} ? 'btn-primary' : 'btn-outline-primary'"
+           th:text="${c.nome}">Categoria</a>
+    </div>
+
+    <div th:if="${pagina.empty}" class="cartao p-5 text-center texto-suave">
+        <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+        Nenhum evento publicado nesta categoria por enquanto.
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4" th:each="e : ${pagina.content}">
+            <a th:href="@{/eventos/{id}(id=${e.id})}" class="text-reset text-decoration-none">
+                <article class="cartao cartao-evento p-4 d-flex flex-column">
+                    <div class="d-flex gap-3 mb-3">
+                        <div class="data-bloco">
+                            <div class="dia" th:text="${#temporals.format(e.dataInicio, 'dd')}">10</div>
+                            <div class="mes" th:text="${#temporals.format(e.dataInicio, 'MMM')}">dez</div>
+                        </div>
+                        <div>
+                            <div class="categoria-tag" th:text="${e.categoria.nome}">Categoria</div>
+                            <h2 class="h5 mb-0" th:text="${e.titulo}">Título</h2>
+                        </div>
+                    </div>
+                    <p class="texto-suave small flex-grow-1"
+                       th:text="${#strings.abbreviate(e.descricao, 140)}">Descrição</p>
+                    <div class="small texto-suave d-flex flex-column gap-1">
+                        <span><i class="bi bi-geo-alt"></i> <span th:text="${e.local}">Local</span></span>
+                        <span><i class="bi bi-calendar3"></i>
+                            <span th:text="${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></span>
+                            <span th:if="${e.dataFim != e.dataInicio}"
+                                  th:text="' a ' + ${#temporals.format(e.dataFim, 'dd/MM/yyyy')}"></span>
+                        </span>
+                        <span><i class="bi bi-collection"></i>
+                            <span th:text="${e.atividades.size()} + ' atividade(s)'"></span></span>
+                    </div>
+                </article>
+            </a>
+        </div>
+    </div>
+
+    <!-- RF09: paginação -->
+    <nav th:if="${pagina.totalPages > 1}" class="mt-4" aria-label="Paginação">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${pagina.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/(pagina=${pagina.number - 1}, categoria=${categoriaSelecionada})}">Anterior</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, pagina.totalPages - 1)}"
+                th:classappend="${i == pagina.number} ? 'active'">
+                <a class="page-link" th:href="@{/(pagina=${i}, categoria=${categoriaSelecionada})}" th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${pagina.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/(pagina=${pagina.number + 1}, categoria=${categoriaSelecionada})}">Próxima</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

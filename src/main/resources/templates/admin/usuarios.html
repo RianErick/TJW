@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuários')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecalho}"></header>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 class="mb-0">Administração</h1>
+        <ul class="nav nav-pills">
+            <li class="nav-item"><a class="nav-link" th:href="@{/admin/categorias}">Categorias</a></li>
+            <li class="nav-item"><a class="nav-link active" th:href="@{/admin/usuarios}">Usuários</a></li>
+        </ul>
+    </div>
+
+    <!-- RF04: conceder ou retirar o perfil de organizador -->
+    <div class="cartao">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Nome</th><th>Email</th><th>Perfis</th><th>Situação</th><th class="text-end">Ações</th></tr></thead>
+                <tbody>
+                <tr th:each="u : ${usuarios}" th:with="ehAdmin=${u.temPerfil('ROLE_ADMIN')}, ehOrganizador=${u.temPerfil('ROLE_ORGANIZADOR')}">
+                    <td class="fw-semibold" th:text="${u.nome}"></td>
+                    <td class="small" th:text="${u.email}"></td>
+                    <td>
+                        <span th:each="p : ${u.perfis}" class="badge text-bg-light border me-1" th:text="${p.rotulo}"></span>
+                    </td>
+                    <td>
+                        <span th:if="${u.ativo}" class="badge text-bg-success">Ativo</span>
+                        <span th:unless="${u.ativo}" class="badge text-bg-secondary">Inativo</span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1" th:unless="${ehAdmin}">
+                            <form th:action="@{/admin/usuarios/{id}/organizador(id=${u.id})}" method="post">
+                                <button class="btn btn-sm"
+                                        th:classappend="${ehOrganizador} ? 'btn-outline-danger' : 'btn-outline-primary'"
+                                        th:text="${ehOrganizador} ? 'Retirar organizador' : 'Tornar organizador'"></button>
+                            </form>
+                            <form th:action="@{/admin/usuarios/{id}/ativo(id=${u.id})}" method="post">
+                                <button class="btn btn-sm btn-outline-secondary" th:text="${u.ativo} ? 'Desativar' : 'Reativar'"></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="small texto-suave mt-3">
+        Pela matriz de acesso, organizadores não se inscrevem em atividades. Por isso, ao tornar alguém organizador,
+        o perfil de participante é substituído; ao retirar, ele volta.
+    </p>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

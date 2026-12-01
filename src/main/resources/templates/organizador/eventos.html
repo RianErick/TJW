@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Meus eventos')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecalho}"></header>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="mb-1">Meus eventos</h1>
+            <p class="texto-suave mb-0">Crie o evento, cadastre as atividades, publique e, ao final, encerre.</p>
+        </div>
+        <a th:href="@{/organizador/eventos/novo}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo evento</a>
+    </div>
+
+    <div th:if="${eventos.empty}" class="cartao p-5 text-center texto-suave">
+        Você ainda não criou eventos.
+    </div>
+
+    <div class="cartao" th:unless="${eventos.empty}">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr><th>Evento</th><th>Período</th><th>Status</th><th>Atividades</th><th class="text-end">Ações</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="e : ${eventos}">
+                    <td>
+                        <div class="fw-semibold" th:text="${e.titulo}"></div>
+                        <div class="small texto-suave" th:text="${e.categoria.nome} + ' · ' + ${e.local}"></div>
+                    </td>
+                    <td class="small text-nowrap"
+                        th:text="${#temporals.format(e.dataInicio, 'dd/MM/yyyy')} + ' a ' + ${#temporals.format(e.dataFim, 'dd/MM/yyyy')}"></td>
+                    <td><span th:replace="~{fragments/layout :: status(${e.status})}"></span></td>
+                    <td th:text="${e.atividades.size()}"></td>
+                    <td class="text-end">
+                        <div class="d-inline-flex flex-nowrap justify-content-end gap-1">
+                            <a th:href="@{/organizador/eventos/{id}/atividades(id=${e.id})}"
+                               class="btn btn-sm btn-outline-primary">Atividades</a>
+                            <a th:unless="${e.encerrado}" th:href="@{/organizador/eventos/{id}/editar(id=${e.id})}"
+                               class="btn btn-sm btn-outline-secondary">Editar</a>
+                            <form th:if="${e.rascunho}" th:action="@{/organizador/eventos/{id}/publicar(id=${e.id})}" method="post">
+                                <button class="btn btn-sm btn-primary">Publicar</button>
+                            </form>
+                            <form th:if="${e.publicado}" th:action="@{/organizador/eventos/{id}/encerrar(id=${e.id})}" method="post"
+                                  onsubmit="return confirm('Encerrar o evento? As inscrições serão fechadas e os certificados liberados.')">
+                                <button class="btn btn-sm btn-outline-danger">Encerrar</button>
+                            </form>
+                            <form th:if="${e.rascunho}" th:action="@{/organizador/eventos/{id}/excluir(id=${e.id})}" method="post"
+                                  onsubmit="return confirm('Excluir este evento?')">
+                                <button class="btn btn-sm btn-outline-danger" title="Excluir"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

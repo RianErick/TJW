@@ -121,6 +121,7 @@ public class AtividadeService {
         Evento evento = eventoService.buscarDoOrganizador(eventoId, emailOrganizador);
         exigirEventoEditavel(evento);
         validarHorario(form, evento);
+        exigirInicioFuturo(form.getInicio());
         Atividade atividade = new Atividade();
         atividade.setEvento(evento);
         preencher(atividade, form);
@@ -133,6 +134,9 @@ public class AtividadeService {
         Atividade atividade = buscarDoOrganizador(atividadeId, emailOrganizador);
         exigirEventoEditavel(atividade.getEvento());
         validarHorario(form, atividade.getEvento());
+        if (!form.getInicio().equals(atividade.getInicio())) {
+            exigirInicioFuturo(form.getInicio());
+        }
         long inscritos = inscricaoRepository.countByAtividadeId(atividadeId);
         if (form.getVagas() < inscritos) {
             throw new RegraNegocioException("A atividade já tem " + inscritos
@@ -185,6 +189,19 @@ public class AtividadeService {
                 || form.getFim().toLocalDate().isAfter(evento.getDataFim())) {
             throw new RegraNegocioException("A atividade deve acontecer dentro do período do evento ("
                     + Formatos.data(evento.getDataInicio()) + " a " + Formatos.data(evento.getDataFim()) + ").");
+        }
+        // A carga horária vai para o certificado: não pode passar da duração real da atividade.
+        long minutos = Duration.between(form.getInicio(), form.getFim()).toMinutes();
+        long horasMaximas = (minutos + 59) / 60;
+        if (form.getCargaHoraria() != null && form.getCargaHoraria() > horasMaximas) {
+            throw new RegraNegocioException("A carga horária (" + form.getCargaHoraria()
+                    + "h) não pode passar da duração da atividade (" + horasMaximas + "h).");
+        }
+    }
+
+    private void exigirInicioFuturo(LocalDateTime inicio) {
+        if (inicio.isBefore(LocalDateTime.now(clock))) {
+            throw new RegraNegocioException("O início da atividade não pode estar no passado.");
         }
     }
 

@@ -2,6 +2,7 @@ package br.edu.ifce.eventif.dto;
 
 import br.edu.ifce.eventif.domain.Atividade;
 import br.edu.ifce.eventif.domain.TipoAtividade;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -35,10 +36,12 @@ public class AtividadeForm {
 
     @NotNull(message = "Informe a carga horária")
     @Positive(message = "A carga horária deve ser maior que zero")
+    @Max(value = 200, message = "A carga horária deve ser de no máximo 200 horas")
     private Integer cargaHoraria;
 
     @NotNull(message = "Informe o número de vagas")
     @Positive(message = "O número de vagas deve ser maior que zero")
+    @Max(value = 5000, message = "O número de vagas deve ser de no máximo 5000")
     private Integer vagas;
 
     public static AtividadeForm de(Atividade atividade) {

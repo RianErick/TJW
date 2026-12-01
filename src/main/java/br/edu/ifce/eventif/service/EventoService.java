@@ -16,6 +16,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -27,15 +29,18 @@ public class EventoService {
     private final InscricaoRepository inscricaoRepository;
     private final CategoriaService categoriaService;
     private final UsuarioService usuarioService;
+    private final Clock clock;
 
     public EventoService(EventoRepository eventoRepository,
                          InscricaoRepository inscricaoRepository,
                          CategoriaService categoriaService,
-                         UsuarioService usuarioService) {
+                         UsuarioService usuarioService,
+                         Clock clock) {
         this.eventoRepository = eventoRepository;
         this.inscricaoRepository = inscricaoRepository;
         this.categoriaService = categoriaService;
         this.usuarioService = usuarioService;
+        this.clock = clock;
     }
 
     // ---------- Área pública ----------
@@ -85,6 +90,7 @@ public class EventoService {
     @Transactional
     public Evento criar(EventoForm form, String emailOrganizador) {
         validarDatas(form);
+        exigirInicioFuturo(form.getDataInicio());
         Evento evento = new Evento();
         preencher(evento, form);
         evento.setStatus(StatusEvento.RASCUNHO);
@@ -99,6 +105,9 @@ public class EventoService {
             throw new RegraNegocioException("Eventos encerrados não podem ser editados.");
         }
         validarDatas(form);
+        if (!form.getDataInicio().equals(evento.getDataInicio())) {
+            exigirInicioFuturo(form.getDataInicio());
+        }
         // RN02: as atividades já cadastradas precisam continuar dentro do novo período
         for (Atividade atividade : evento.getAtividades()) {
             if (atividade.getInicio().toLocalDate().isBefore(form.getDataInicio())
@@ -149,6 +158,13 @@ public class EventoService {
     void validarDatas(EventoForm form) {
         if (form.getDataFim().isBefore(form.getDataInicio())) {
             throw new RegraNegocioException("A data de fim deve ser igual ou posterior à data de início.");
+        }
+    }
+
+    /** Um evento novo (ou remarcado) não pode começar antes de hoje. */
+    void exigirInicioFuturo(LocalDate dataInicio) {
+        if (dataInicio.isBefore(LocalDate.now(clock))) {
+            throw new RegraNegocioException("A data de início não pode estar no passado.");
         }
     }
 

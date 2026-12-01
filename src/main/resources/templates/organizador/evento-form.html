@@ -43,12 +43,14 @@
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
                     <label for="dataInicio" class="form-label">Data de início</label>
-                    <input type="date" th:field="*{dataInicio}" class="form-control" th:errorclass="is-invalid">
+                    <input type="date" th:field="*{dataInicio}" class="form-control" th:errorclass="is-invalid"
+                           th:min="${evento == null} ? ${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')} : null">
                     <div class="invalid-feedback" th:errors="*{dataInicio}"></div>
                 </div>
                 <div class="col-md-6">
                     <label for="dataFim" class="form-label">Data de fim</label>
-                    <input type="date" th:field="*{dataFim}" class="form-control" th:errorclass="is-invalid">
+                    <input type="date" th:field="*{dataFim}" class="form-control" th:errorclass="is-invalid"
+                           th:min="${evento == null} ? ${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')} : null">
                     <div class="invalid-feedback" th:errors="*{dataFim}"></div>
                 </div>
             </div>

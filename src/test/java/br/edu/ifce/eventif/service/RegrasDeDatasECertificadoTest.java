@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 /** EX04: RN02 (datas) e RN07 (certificado). */
 class RegrasDeDatasECertificadoTest {
 
-    private final EventoService eventoService = new EventoService(null, null, null, null);
+    private final EventoService eventoService = new EventoService(null, null, null, null, Clock.systemDefaultZone());
     private final AtividadeService atividadeService = new AtividadeService(null, null, null, Clock.systemDefaultZone());
 
     @Test

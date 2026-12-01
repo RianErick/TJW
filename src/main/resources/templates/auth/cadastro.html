@@ -22,8 +22,10 @@
                 </div>
                 <div class="mb-3">
                     <label for="email" class="form-label">Email</label>
-                    <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid">
-                    <div class="invalid-feedback" th:errors="*{email}"></div>
+                    <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid"
+                           maxlength="150" autocomplete="email" autocapitalize="none" spellcheck="false">
+                    <div class="invalid-feedback" id="email-erro" th:errors="*{email}"></div>
+                    <div class="form-text">Confira com atenção: é por este email que você vai entrar.</div>
                 </div>
                 <div class="mb-3">
                     <label for="senha" class="form-label">Senha</label>
@@ -45,5 +47,25 @@
 </main>
 
 <footer th:replace="~{fragments/layout :: rodape}"></footer>
+<script>
+    // Se o servidor sugeriu uma correção ("Você quis dizer x@gmail.com?"), oferece um botão para aplicá-la.
+    (function () {
+        const erro = document.getElementById('email-erro');
+        const campo = document.getElementById('email');
+        const achado = erro && erro.textContent.match(/Você quis dizer (\S+@\S+)\?/);
+        if (!achado || !campo) return;
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'btn btn-sm btn-outline-primary mt-2';
+        botao.textContent = 'Usar ' + achado[1];
+        botao.addEventListener('click', function () {
+            campo.value = achado[1];
+            campo.classList.remove('is-invalid');
+            erro.remove();
+            botao.remove();
+        });
+        erro.after(botao);
+    })();
+</script>
 </body>
 </html>

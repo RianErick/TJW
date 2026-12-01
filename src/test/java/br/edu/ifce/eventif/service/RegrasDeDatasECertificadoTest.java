@@ -25,7 +25,7 @@ import static org.mockito.Mockito.when;
 class RegrasDeDatasECertificadoTest {
 
     private final EventoService eventoService = new EventoService(null, null, null, null);
-    private final AtividadeService atividadeService = new AtividadeService(null, null, null);
+    private final AtividadeService atividadeService = new AtividadeService(null, null, null, Clock.systemDefaultZone());
 
     @Test
     @DisplayName("RN02: evento com dataFim antes de dataInicio é rejeitado")

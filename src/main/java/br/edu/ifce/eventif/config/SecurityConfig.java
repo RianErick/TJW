@@ -33,7 +33,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // rotas públicas
                         .requestMatchers("/", "/eventos/**", "/cadastro", "/login",
-                                "/css/**", "/img/**", "/favicon.ico", "/error").permitAll()
+                                "/css/**", "/js/**", "/img/**", "/favicon.ico", "/error").permitAll()
                         // rotas por perfil (a ordem importa: a primeira regra que casar vale)
                         .requestMatchers("/organizador/**").hasRole("ORGANIZADOR")
                         .requestMatchers("/admin/**").hasRole("ADMIN")

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Categorias')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecalho}"></header>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 class="mb-0">Administração</h1>
+        <ul class="nav nav-pills">
+            <li class="nav-item"><a class="nav-link active" th:href="@{/admin/categorias}">Categorias</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/admin/usuarios}">Usuários</a></li>
+        </ul>
+    </div>
+
+    <div class="row g-4">
+        <!-- RF03: formulário de criação/edição -->
+        <div class="col-lg-4">
+            <div class="cartao p-4">
+                <h2 class="h5 mb-3" th:text="${categoria.id == null} ? 'Nova categoria' : 'Editar categoria'">Categoria</h2>
+                <form th:action="@{/admin/categorias}" th:object="${categoria}" method="post" novalidate>
+                    <input type="hidden" th:field="*{id}">
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">Nome</label>
+                        <input type="text" th:field="*{nome}" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:errors="*{nome}"></div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                        <a th:if="${categoria.id != null}" th:href="@{/admin/categorias}" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="cartao">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Nome</th><th>Eventos</th><th class="text-end">Ações</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${categorias}">
+                        <td class="fw-semibold" th:text="${c.nome}"></td>
+                        <td th:text="${c.eventos.size()}"></td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a th:href="@{/admin/categorias(editar=${c.id})}" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                <form th:action="@{/admin/categorias/{id}/excluir(id=${c.id})}" method="post"
+                                      onsubmit="return confirm('Excluir esta categoria?')">
+                                    <button class="btn btn-sm btn-outline-danger" title="Excluir"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${categorias.empty}"><td colspan="3" class="texto-suave">Nenhuma categoria.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Página não encontrada')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecalho}"></header>
+<main class="container py-5 text-center">
+    <div class="erro-codigo">404</div>
+    <h1 class="h3 mt-3">Página não encontrada</h1>
+    <p class="texto-suave">O endereço não existe ou o registro foi removido.</p>
+    <a th:href="@{/}" class="btn btn-primary mt-2">Voltar para o início</a>
+</main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

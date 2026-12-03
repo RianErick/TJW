@@ -20,9 +20,17 @@
 <header th:fragment="cabecalho" class="topo">
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container">
-            <a class="navbar-brand marca" th:href="@{/}">
-                <span class="marca-icone"><i class="bi bi-calendar2-event"></i></span>
-                <span>Event<span class="marca-if">IF</span></span>
+            <a class="navbar-brand marca" th:href="@{/}" aria-label="EventIF">
+                <span class="marca-icone" aria-hidden="true">
+                    <i class="bi bi-calendar3"></i>
+                    <i class="bi bi-check-lg marca-check"></i>
+                </span>
+                <span class="marca-nome">Event<span class="marca-if" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                    <span></span><span></span>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span>
+                </span></span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
                     aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">

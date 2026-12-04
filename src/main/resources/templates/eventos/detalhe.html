@@ -58,14 +58,14 @@
                         <span th:text="${a.cargaHoraria} + 'h'"></span>
                     </div>
                 </div>
-                <div class="col-sm-6 col-lg-3">
+                <div class="col-sm-6 col-lg-3"
+                     th:with="preenchidas=${a.vagas - a.vagasRestantes}">
                     <div class="small mb-1">
-                        <strong th:text="${a.vagasRestantes}">10</strong>
-                        <span th:text="${a.vagasRestantes == 1} ? 'vaga restante' : 'vagas restantes'"></span>
-                        <span class="texto-suave" th:text="'de ' + ${a.vagas}"></span>
+                        <span class="text-nowrap"><strong class="texto-suave" th:text="${#numbers.formatInteger(preenchidas, 2)}">00</strong>/<span th:text="${#numbers.formatInteger(a.vagas, 2)}">100</span></span>
+                        <span class="text-nowrap">(vagas restantes)</span>
                     </div>
                     <div class="vagas-barra">
-                        <div th:style="'width:' + ${(a.vagas - a.vagasRestantes) * 100 / a.vagas} + '%'"></div>
+                        <div th:style="'width:' + ${preenchidas * 100 / a.vagas} + '%'"></div>
                     </div>
                 </div>
                 <div class="col-sm-6 col-lg-2 text-sm-end">

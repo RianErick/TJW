@@ -11,9 +11,8 @@ Divulgue eventos, receba inscrições em atividades, controle a presença e emit
 ![Spring Security](https://img.shields.io/badge/Spring_Security-6-6DB33F?logo=springsecurity&logoColor=white)
 ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3.1-005F0F?logo=thymeleaf&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![Keycloak](https://img.shields.io/badge/Keycloak-26-4D4D4D?logo=keycloak&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker_Compose-pronto-2496ED?logo=docker&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-65_passando-brightgreen)
+![Testes](https://img.shields.io/badge/testes-67_passando-brightgreen)
 
 **Tópicos em Java para a Web** · IFCE Campus Fortaleza · 2026.2 · Prof. Corneli Gomes Furtado Júnior
 
@@ -56,8 +55,8 @@ Divulgue eventos, receba inscrições em atividades, controle a presença e emit
 | ![Lista de inscritos com checkboxes de presença](docs/capturas/09-inscritos-presenca.png) | ![Admin concede ou retira o perfil de organizador](docs/capturas/11-admin-usuarios.png) |
 | **Cadastro: correção de email digitado errado** | **Acesso negado (403) ao evento de outro organizador** |
 | ![Sugestão "Você quis dizer rian.eric@gmail.com?"](docs/capturas/03-cadastro-sugestao-email.png) | ![Página 403](docs/capturas/10-acesso-negado-403.png) |
-| **Login** | **Login pelo Keycloak (SSO)** |
-| ![Login por formulário com opção de Keycloak](docs/capturas/02-login.png) | ![Tela de login do Keycloak no realm eventif](docs/capturas/12-keycloak.png) |
+
+![Login por formulário do EventIF](docs/capturas/02-login.png)
 
 ---
 
@@ -66,7 +65,7 @@ Divulgue eventos, receba inscrições em atividades, controle a presença e emit
 ### Pré-requisitos
 
 - **Docker** 24+ com **Docker Compose v2** (comando `docker compose`)
-- Portas livres: **8080** (aplicação), **8180** (Keycloak) e **5432** (PostgreSQL)
+- Portas livres: **8080** (aplicação) e **5432** (PostgreSQL)
 
 > Não é preciso ter Java nem Maven: o `Dockerfile` compila o projeto dentro do container.
 
@@ -84,7 +83,6 @@ mostrar `Started EventifApplication`.
 | Serviço | URL |
 |---|---|
 | **EventIF** | **http://localhost:8080** |
-| Keycloak (console de administração) | http://localhost:8180 (usuário `admin`, senha `admin`) |
 
 - Parar: `Ctrl+C` ou `docker compose down`
 - Apagar também o banco e recomeçar do zero: `docker compose down -v`
@@ -110,17 +108,6 @@ Criados automaticamente na subida da aplicação (classe `DataLoader`):
 **Dados de exemplo:** 2 categorias e 4 eventos. São dois **publicados**, de organizadores diferentes, um deles com uma
 atividade esgotada e duas no mesmo horário; um **encerrado**, com presença registrada para `participante@eventif.com`
 (certificado disponível); e um em **rascunho**.
-
-### Login com Keycloak
-
-Na tela de login há o botão **Entrar com Keycloak (SSO)**. Usuários do realm `eventif`:
-
-| Email | Senha | O que acontece |
-|---|---|---|
-| `sso.participante@eventif.com` | `sso123` | Não existe no EventIF: a conta local é criada como participante no primeiro acesso |
-| `organizador@eventif.com` | `sso123` | Mesmo email da organizadora local: entra como organizador |
-
-Também dá para criar conta na própria tela do Keycloak (link **Cadastre-se**).
 
 ---
 
@@ -152,14 +139,6 @@ Também dá para criar conta na própria tela do Keycloak (link **Cadastre-se**)
 3. Acesse **http://localhost:8080**. As tabelas são criadas pelo Hibernate (`ddl-auto=update`) e os dados de exemplo são
    carregados na subida.
 
-Sem o perfil `keycloak`, o botão do Keycloak não aparece, e o login por formulário funciona normalmente. Para testar o SSO
-fora do Docker:
-
-```bash
-docker compose up -d keycloak
-SPRING_PROFILES_ACTIVE=keycloak ./mvnw spring-boot:run
-```
-
 ---
 
 ## ⚙️ Variáveis de ambiente
@@ -172,10 +151,6 @@ Todas têm valor padrão; só é preciso mudar se o ambiente for diferente.
 | `DB_USER` | `eventif` | Usuário do banco |
 | `DB_PASSWORD` | `eventif` | Senha do banco |
 | `PORT` | `8080` | Porta HTTP da aplicação |
-| `SPRING_PROFILES_ACTIVE` | _(vazio)_ | `keycloak` liga o login SSO (o Compose já liga) |
-| `KEYCLOAK_PUBLIC_URL` | `http://localhost:8180` | Endereço do Keycloak usado pelo navegador |
-| `KEYCLOAK_INTERNAL_URL` | `http://localhost:8180` | Endereço do Keycloak usado pela aplicação (no Compose: `http://keycloak:8080`) |
-| `KEYCLOAK_CLIENT_SECRET` | `eventif-dev-secret` | Segredo do cliente OIDC (o mesmo de `keycloak/eventif-realm.json`) |
 | `DB_PORT` | `5432` | Só no Compose: porta do PostgreSQL publicada no host |
 
 > As senhas acima são apenas de desenvolvimento.
@@ -277,7 +252,7 @@ src/main/java/br/edu/ifce/eventif
 ├── dto/           Formulários com Bean Validation (CadastroForm, EventoForm, AtividadeForm) e Certificado
 ├── exception/     RegraNegocioException, RecursoNaoEncontradoException (404)
 ├── repository/    Interfaces Spring Data JPA (consultas derivadas, paginada e com lock)
-├── security/      UsuarioDetailsService, KeycloakOidcUserService, EventifLogoutSuccessHandler
+├── security/      UsuarioDetailsService
 ├── service/       Regras de negócio e checagem de dono do registro
 └── validation/    @EmailValido (domínio real + sugestão de correção)
 
@@ -286,7 +261,6 @@ src/main/resources
 ├── static/        css/app.css, js/atividade-form.js
 └── application*.properties
 
-keycloak/eventif-realm.json   Realm importado automaticamente (cliente OIDC + usuários de teste)
 docs/capturas/                Imagens deste README
 ```
 
@@ -356,14 +330,7 @@ violada, o service lança `RegraNegocioException` e a mensagem aparece para o us
 | EX01 lista de espera | ❌ Não implementado |
 | **EX02** impedir horários sobrepostos | ✅ `InscricaoRepository.existeConflitoDeHorario` |
 | **EX03** certificado em PDF | ✅ Botão **PDF** em Minhas inscrições (`CertificadoService.gerarPdf`, OpenPDF) |
-| **EX04** testes JUnit | ✅ 65 testes (ver [Testes](#-testes)) |
-
-### 🔐 Login com Keycloak (OpenID Connect)
-
-O login por formulário (RF02, RS01–RS03) continua sendo o principal; o Keycloak entra como uma segunda opção. Ele só
-confirma **quem** é o usuário. Os perfis continuam no banco do EventIF, então o administrador segue controlando quem é
-organizador, e as mesmas regras de URL valem para os dois tipos de login (`KeycloakOidcUserService`). No logout, a sessão
-do Keycloak também é encerrada.
+| **EX04** testes JUnit | ✅ 67 testes (ver [Testes](#-testes)) |
 
 ### 📧 Email validado de verdade
 
@@ -411,4 +378,4 @@ Os testes usam H2 em memória e não precisam de PostgreSQL.
 | `ValidacoesDeDatasTest` | Datas no passado e carga horária × duração |
 | `SugestaoHorarioTest` | Sugestão do próximo horário livre |
 | `EmailValidoValidatorTest` | Domínios inexistentes, sugestões de correção, nome e senha |
-| `SegurancaIntegracaoTest` | Rotas públicas, login BCrypt, 403 por perfil, **403 ao trocar o id na URL**, CSRF, certificado e PDF (MockMvc) |
+| `SegurancaIntegracaoTest` | Rotas públicas, login BCrypt, conta inativa, logout, 403 por perfil, **403 ao trocar o id na URL**, CSRF, certificado e PDF (MockMvc) |

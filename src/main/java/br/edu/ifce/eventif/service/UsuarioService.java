@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class UsuarioService {
@@ -44,23 +43,6 @@ public class UsuarioService {
         Usuario usuario = new Usuario(form.getNome().trim(), email, passwordEncoder.encode(form.getSenha()));
         usuario.adicionarPerfil(perfil(Perfil.PARTICIPANTE));
         return usuarioRepository.save(usuario);
-    }
-
-    /**
-     * Login pelo Keycloak: se o email ainda não existe, cria a conta local como participante.
-     * A senha local é aleatória (o usuário autentica no Keycloak), e os perfis continuam
-     * sendo controlados pelo administrador do EventIF.
-     */
-    @Transactional
-    public Usuario obterOuCriarUsuarioExterno(String email, String nome) {
-        String emailNormalizado = normalizarEmail(email);
-        return usuarioRepository.findByEmailIgnoreCase(emailNormalizado).orElseGet(() -> {
-            String nomeUsuario = (nome == null || nome.isBlank()) ? emailNormalizado : nome.trim();
-            Usuario novo = new Usuario(nomeUsuario, emailNormalizado,
-                    passwordEncoder.encode(UUID.randomUUID().toString()));
-            novo.adicionarPerfil(perfil(Perfil.PARTICIPANTE));
-            return usuarioRepository.save(novo);
-        });
     }
 
     @Transactional(readOnly = true)

@@ -9,9 +9,6 @@
         <div th:replace="~{fragments/layout :: mensagens}"></div>
 
         <div th:if="${param.erro}" class="alert alert-danger">Email ou senha inválidos, ou conta desativada.</div>
-        <div th:if="${param.erroKeycloak}" class="alert alert-danger">
-            Não foi possível entrar com o Keycloak. Tente de novo ou use email e senha.
-        </div>
         <div th:if="${param.logout}" class="alert alert-success">Você saiu do sistema.</div>
 
         <div class="cartao p-4 p-md-5">
@@ -32,13 +29,6 @@
                 </div>
                 <button type="submit" class="btn btn-primary w-100">Entrar</button>
             </form>
-
-            <th:block th:if="${keycloakAtivo}">
-                <div class="divisor my-4">ou</div>
-                <a th:href="@{/oauth2/authorization/keycloak}" class="btn btn-keycloak w-100">
-                    <i class="bi bi-shield-lock"></i> Entrar com Keycloak (SSO)
-                </a>
-            </th:block>
 
             <p class="text-center mt-4 mb-0 small">
                 Ainda não tem conta? <a th:href="@{/cadastro}">Cadastre-se</a>

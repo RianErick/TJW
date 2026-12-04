@@ -42,8 +42,9 @@ public class ParticipanteController {
     public String inscrever(@PathVariable Long atividadeId, Authentication authentication,
                             RedirectAttributes redirect) {
         Inscricao inscricao = inscricaoService.inscrever(atividadeId, authentication.getName());
-        redirect.addFlashAttribute("sucesso",
-                "Inscrição confirmada em \"" + inscricao.getAtividade().getTitulo() + "\".");
+        redirect.addFlashAttribute("sucesso", inscricao.isNaListaDeEspera()
+                ? "Você entrou na lista de espera de \"" + inscricao.getAtividade().getTitulo() + "\"."
+                : "Inscrição confirmada em \"" + inscricao.getAtividade().getTitulo() + "\".");
         return "redirect:/eventos/" + inscricao.getAtividade().getEvento().getId();
     }
 

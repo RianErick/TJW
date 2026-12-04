@@ -186,8 +186,14 @@ public class OrganizadorController {
     /** Tela 9 */
     @GetMapping("/atividades/{id}/inscritos")
     public String inscritos(@PathVariable Long id, Authentication auth, Model model) {
-        model.addAttribute("atividade", atividadeService.buscarDoOrganizador(id, auth.getName()));
-        model.addAttribute("inscricoes", atividadeService.listarInscritos(id, auth.getName()));
+        Atividade atividade = atividadeService.buscarDoOrganizador(id, auth.getName());
+        var inscricoes = atividadeService.listarInscritos(id, auth.getName());
+        model.addAttribute("atividade", atividade);
+        model.addAttribute("inscricoes", inscricoes);
+        model.addAttribute("inscricoesConfirmadas", inscricoes.stream()
+                .filter(inscricao -> !inscricao.isNaListaDeEspera()).count());
+        model.addAttribute("inscritosListaDeEspera", inscricoes.stream()
+                .filter(inscricao -> inscricao.isNaListaDeEspera()).count());
         return "organizador/inscritos";
     }
 

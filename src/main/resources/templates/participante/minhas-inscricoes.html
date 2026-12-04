@@ -47,6 +47,8 @@
                 <tr th:each="i : ${grupo.value}">
                     <td>
                         <div class="fw-semibold" th:text="${i.atividade.titulo}"></div>
+                        <span th:if="${i.naListaDeEspera}" class="badge text-bg-warning">Na lista de espera</span>
+                        <span th:if="${!i.naListaDeEspera and i.atividade.esgotada}" class="badge text-bg-success">Vaga confirmada após cancelamento</span>
                         <div class="small texto-suave" th:text="${i.atividade.tipo.descricao} + ' · ' + ${i.atividade.ministrante}"></div>
                     </td>
                     <td class="small" th:text="${#temporals.format(i.atividade.inicio, 'dd/MM HH:mm')} + ' – ' + ${#temporals.format(i.atividade.fim, 'HH:mm')}"></td>

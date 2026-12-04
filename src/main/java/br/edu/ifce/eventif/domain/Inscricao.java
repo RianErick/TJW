@@ -24,6 +24,9 @@ public class Inscricao {
     @Column(nullable = false)
     private boolean presente = false;
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean naListaDeEspera = false;
+
     @ManyToOne(optional = false)
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;
@@ -44,6 +47,8 @@ public class Inscricao {
     public Long getId() { return id; }
     public LocalDateTime getDataHora() { return dataHora; }
     public boolean isPresente() { return presente; }
+    public boolean isNaListaDeEspera() { return naListaDeEspera; }
+    public void setNaListaDeEspera(boolean naListaDeEspera) { this.naListaDeEspera = naListaDeEspera; }
     public void setPresente(boolean presente) { this.presente = presente; }
     public Usuario getUsuario() { return usuario; }
     public Atividade getAtividade() { return atividade; }

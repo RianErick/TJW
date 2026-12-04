@@ -71,13 +71,14 @@
                 <div class="col-sm-6 col-lg-2 text-sm-end">
                     <th:block sec:authorize="hasRole('PARTICIPANTE')" th:if="${evento.publicado}">
                         <span th:if="${inscricao != null}" class="badge text-bg-success p-2">
-                            <i class="bi bi-check2"></i> Inscrito
+                            <i class="bi bi-check2"></i>
+                            <span th:text="${inscricao.naListaDeEspera} ? 'Na lista de espera' : 'Inscrito'">Inscrito</span>
                         </span>
                         <form th:if="${inscricao == null}" th:action="@{/inscricoes/atividade/{id}(id=${a.id})}"
                               method="post">
                             <button type="submit" class="btn btn-primary btn-sm w-100"
-                                    th:disabled="${a.esgotada or a.jaComecou()}"
-                                    th:text="${a.esgotada} ? 'Esgotada' : (${a.jaComecou()} ? 'Já começou' : 'Inscrever-se')">
+                                    th:disabled="${a.jaComecou()}"
+                                    th:text="${a.jaComecou()} ? 'Já começou' : (${a.esgotada} ? 'Entrar na lista de espera' : 'Inscrever-se')">
                                 Inscrever-se
                             </button>
                         </form>

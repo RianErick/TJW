@@ -45,7 +45,8 @@ public class Atividade {
     private List<Inscricao> inscricoes = new ArrayList<>();
 
     public int getVagasRestantes() {
-        return Math.max(0, vagas - inscricoes.size());
+        long ocupadas = inscricoes.stream().filter(inscricao -> !inscricao.isNaListaDeEspera()).count();
+        return Math.max(0, vagas - (int) ocupadas);
     }
 
     public boolean isEsgotada() {

@@ -20,6 +20,10 @@ public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
 
     List<Inscricao> findByAtividadeIdOrderByUsuarioNomeAsc(Long atividadeId);
 
+    List<Inscricao> findByAtividadeIdAndNaListaDeEsperaTrueOrderByDataHoraAscIdAsc(Long atividadeId);
+
+    long countByAtividadeIdAndNaListaDeEsperaFalse(Long atividadeId);
+
     /** Inscrições com presença de um usuário em um evento (base do certificado). */
     List<Inscricao> findByUsuarioEmailIgnoreCaseAndAtividadeEventoIdAndPresenteTrueOrderByAtividadeInicioAsc(
             String email, Long eventoId);
@@ -34,6 +38,7 @@ public interface InscricaoRepository extends JpaRepository<Inscricao, Long> {
               and i.atividade.id <> :atividadeId
               and i.atividade.inicio < :fim
               and i.atividade.fim > :inicio
+              and i.naListaDeEspera = false
             """)
     boolean existeConflitoDeHorario(@Param("usuarioId") Long usuarioId,
                                     @Param("atividadeId") Long atividadeId,

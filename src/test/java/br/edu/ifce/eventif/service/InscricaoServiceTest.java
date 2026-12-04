@@ -98,15 +98,15 @@ class InscricaoServiceTest {
     }
 
     @Test
-    @DisplayName("RN05: não aceita inscrição com vagas esgotadas")
-    void rn05VagasEsgotadas() {
+    @DisplayName("EX01: vagas cheias colocam o participante na fila")
+    void ex01InscricaoNaListaDeEspera() {
         prepararInscricao();
-        when(inscricaoRepository.countByAtividadeId(10L)).thenReturn(2L);
+        when(inscricaoRepository.countByAtividadeIdAndNaListaDeEsperaFalse(10L)).thenReturn(2L);
+        when(inscricaoRepository.save(any(Inscricao.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        assertThatThrownBy(() -> service.inscrever(10L, "joao@teste.com"))
-                .isInstanceOf(RegraNegocioException.class)
-                .hasMessageContaining("esgotadas");
-        verify(inscricaoRepository, never()).save(any());
+        Inscricao inscricao = service.inscrever(10L, "joao@teste.com");
+
+        assertThat(inscricao.isNaListaDeEspera()).isTrue();
     }
 
     @Test
@@ -119,6 +119,24 @@ class InscricaoServiceTest {
         assertThatThrownBy(() -> service.inscrever(10L, "joao@teste.com"))
                 .isInstanceOf(RegraNegocioException.class)
                 .hasMessageContaining("mesmo horário");
+    }
+
+    @Test
+    @DisplayName("EX01: cancelar inscrição promove a primeira pessoa da fila")
+    void ex01CancelamentoPromoveFila() {
+        Inscricao inscricao = new Inscricao(joao, atividade);
+        Usuario ana = new Usuario("Ana", "ana@teste.com", "hash");
+        Inscricao espera = new Inscricao(ana, atividade);
+        espera.setNaListaDeEspera(true);
+        atividade.getInscricoes().addAll(java.util.List.of(inscricao, espera));
+        when(inscricaoRepository.findById(5L)).thenReturn(Optional.of(inscricao));
+        when(inscricaoRepository.findByAtividadeIdAndNaListaDeEsperaTrueOrderByDataHoraAscIdAsc(10L))
+                .thenReturn(java.util.List.of(espera));
+
+        service.cancelar(5L, "joao@teste.com");
+
+        assertThat(espera.isNaListaDeEspera()).isFalse();
+        verify(inscricaoRepository).save(espera);
     }
 
     @Test

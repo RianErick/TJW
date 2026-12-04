@@ -58,9 +58,8 @@ public class InscricaoService {
             throw new RegraNegocioException("Você já está inscrito em \"" + atividade.getTitulo() + "\".");
         }
         // RN05: vagas esgotadas (a linha da atividade está travada, então a contagem é confiável)
-        if (inscricaoRepository.countByAtividadeId(atividadeId) >= atividade.getVagas()) {
-            throw new RegraNegocioException("As vagas de \"" + atividade.getTitulo() + "\" estão esgotadas.");
-        }
+        boolean listaDeEspera = inscricaoRepository.countByAtividadeIdAndNaListaDeEsperaFalse(atividadeId)
+                >= atividade.getVagas();
         // EX02: sem horários sobrepostos
         if (inscricaoRepository.existeConflitoDeHorario(usuario.getId(), atividadeId,
                 atividade.getInicio(), atividade.getFim())) {
@@ -69,6 +68,7 @@ public class InscricaoService {
         }
 
         Inscricao inscricao = new Inscricao(usuario, atividade);
+        inscricao.setNaListaDeEspera(listaDeEspera);
         atividade.getInscricoes().add(inscricao);
         return inscricaoRepository.save(inscricao);
     }
@@ -88,6 +88,16 @@ public class InscricaoService {
         }
         inscricao.getAtividade().getInscricoes().remove(inscricao);
         inscricaoRepository.delete(inscricao);
+        if (!inscricao.isNaListaDeEspera()) {
+            List<Inscricao> fila = inscricaoRepository
+                    .findByAtividadeIdAndNaListaDeEsperaTrueOrderByDataHoraAscIdAsc(inscricao.getAtividade().getId());
+            if (!fila.isEmpty()) {
+                Inscricao promovida = fila.getFirst();
+                promovida.setNaListaDeEspera(false);
+                inscricao.getAtividade().getInscricoes().add(promovida);
+                inscricaoRepository.save(promovida);
+            }
+        }
         return inscricao;
     }
 

@@ -2,12 +2,15 @@ package br.edu.ifce.eventif.security;
 
 import br.edu.ifce.eventif.domain.Evento;
 import br.edu.ifce.eventif.repository.EventoRepository;
+import br.edu.ifce.eventif.repository.UsuarioRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -27,6 +30,7 @@ class SegurancaIntegracaoTest {
 
     @Autowired MockMvc mvc;
     @Autowired EventoRepository eventoRepository;
+    @Autowired UsuarioRepository usuarioRepository;
 
     private Long eventoDaMaria() {
         return eventoRepository.findAll().stream()
@@ -60,6 +64,36 @@ class SegurancaIntegracaoTest {
                 .andExpect(authenticated().withRoles("PARTICIPANTE"));
         mvc.perform(formLogin("/login").userParameter("email").passwordParam("senha")
                         .user("participante@eventif.com").password("errada"))
+                .andExpect(redirectedUrl("/login?erro"))
+                .andExpect(unauthenticated());
+    }
+
+    @Test
+    @Transactional
+    @DisplayName("Conta desativada não entra mesmo com a senha correta")
+    void loginComContaInativa() throws Exception {
+        var usuario = usuarioRepository.findByEmailIgnoreCase("participante2@eventif.com").orElseThrow();
+        usuario.setAtivo(false);
+        usuarioRepository.saveAndFlush(usuario);
+
+        mvc.perform(formLogin("/login").userParameter("email").passwordParam("senha")
+                        .user(usuario.getEmail()).password("part123"))
+                .andExpect(redirectedUrl("/login?erro"))
+                .andExpect(unauthenticated());
+    }
+
+    @Test
+    @DisplayName("Logout via POST exige CSRF e encerra a sessão local")
+    void logoutPorFormulario() throws Exception {
+        var login = mvc.perform(formLogin("/login").userParameter("email").passwordParam("senha")
+                        .user("participante@eventif.com").password("part123"))
+                .andExpect(authenticated())
+                .andReturn();
+        var sessao = (MockHttpSession) login.getRequest().getSession(false);
+
+        mvc.perform(post("/logout").session(sessao)).andExpect(status().isForbidden());
+        mvc.perform(post("/logout").session(sessao).with(csrf()))
+                .andExpect(redirectedUrl("/login?logout"))
                 .andExpect(unauthenticated());
     }
 

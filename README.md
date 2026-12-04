@@ -83,13 +83,13 @@ Rian revisou e integrou os PRs do Iarley.
 
 | Página inicial | Detalhes do evento |
 |---|---|
-| ![Página inicial com eventos publicados e filtro por categoria](docs/capturas/01-inicio.png) | ![Atividades com vagas restantes e botão de inscrição](docs/capturas/04-detalhe-evento.png) |
-| **Minhas inscrições** | **Certificado** |
-| ![Inscrições agrupadas por evento, com presença e certificado](docs/capturas/05-minhas-inscricoes.png) | ![Certificado imprimível com a carga horária](docs/capturas/06-certificado.png) |
+| ![Página inicial com eventos publicados e filtro por categoria](docs/capturas/01-inicio.png) | ![Atividades com vagas preenchidas/total; a esgotada mostra o participante na lista de espera](docs/capturas/04-detalhe-evento.png) |
+| **Minhas inscrições (com lista de espera)** | **Certificado** |
+| ![Inscrições agrupadas por evento, com presença, certificado e o selo Na lista de espera](docs/capturas/05-minhas-inscricoes.png) | ![Certificado imprimível com a carga horária](docs/capturas/06-certificado.png) |
 | **Meus eventos (organizador)** | **Nova atividade com horário sugerido** |
 | ![Eventos do organizador com publicar e encerrar](docs/capturas/07-meus-eventos.png) | ![Formulário já preenchido com o próximo horário livre](docs/capturas/08-nova-atividade-sugestao.png) |
-| **Inscritos e presença** | **Administração de usuários** |
-| ![Lista de inscritos com checkboxes de presença](docs/capturas/09-inscritos-presenca.png) | ![Admin concede ou retira o perfil de organizador](docs/capturas/11-admin-usuarios.png) |
+| **Inscritos, presença e lista de espera** | **Administração de usuários** |
+| ![Inscritos confirmados com checkboxes de presença e a lista de espera aberta](docs/capturas/09-inscritos-presenca.png) | ![Admin concede ou retira o perfil de organizador](docs/capturas/11-admin-usuarios.png) |
 | **Cadastro: correção de email digitado errado** | **Acesso negado (403) ao evento de outro organizador** |
 | ![Sugestão "Você quis dizer rian.eric@gmail.com?"](docs/capturas/03-cadastro-sugestao-email.png) | ![Página 403](docs/capturas/10-acesso-negado-403.png) |
 

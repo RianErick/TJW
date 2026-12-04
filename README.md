@@ -12,7 +12,7 @@ Divulgue eventos, receba inscrições em atividades, controle a presença e emit
 ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3.1-005F0F?logo=thymeleaf&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker_Compose-pronto-2496ED?logo=docker&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-67_passando-brightgreen)
+![Testes](https://img.shields.io/badge/testes-68_passando-brightgreen)
 
 **Tópicos em Java para a Web** · IFCE Campus Fortaleza · 2026.2 · Prof. Corneli Gomes Furtado Júnior
 
@@ -22,23 +22,60 @@ Divulgue eventos, receba inscrições em atividades, controle a presença e emit
 
 | | |
 |---|---|
-| 👤 **Integrante** | Rian Erick (trabalho individual) |
+| 👥 **Equipe** | [Rian Erick](https://github.com/RianErick) e [Iarley](https://github.com/iarleyandrade) (ver [Quem fez o quê](#-quem-fez-o-quê)) |
 | 🎬 **Vídeo** | _link do vídeo (YouTube não listado / Google Drive)_ |
 | 🚀 **Subir o projeto** | `docker compose up --build` → http://localhost:8080 |
 
 ## Sumário
 
+- [Quem fez o quê](#-quem-fez-o-quê)
 - [Telas](#-telas)
 - [Como subir com Docker](#-como-subir-com-docker-recomendado)
 - [Usuários de teste](#-usuários-de-teste)
 - [Como subir sem Docker](#-como-subir-sem-docker)
 - [Variáveis de ambiente](#-variáveis-de-ambiente)
-- [Quem faz o quê](#-quem-faz-o-quê)
+- [Perfis e permissões](#-perfis-e-permissões)
 - [Modelo de domínio](#-modelo-de-domínio)
 - [Estrutura do projeto](#-estrutura-do-projeto)
 - [Onde está cada requisito](#-onde-está-cada-requisito)
 - [Extras e diferenciais](#-extras-e-diferenciais)
 - [Testes](#-testes)
+
+---
+
+## 🤝 Quem fez o quê
+
+O trabalho foi desenvolvido em dupla, com cada mudança em uma branch própria e integrada por pull request
+(`branch → homologacao → main`).
+
+### Rian Erick ([@RianErick](https://github.com/RianErick))
+
+Construiu a base do sistema (PRs #1 a #13):
+
+- **Domínio e persistência:** entidades JPA (`Usuario`, `Perfil`, `Categoria`, `Evento`, `Atividade`, `Inscricao`) e
+  repositórios Spring Data, com consultas derivadas, paginada e com lock pessimista.
+- **Segurança:** Spring Security com login por formulário, `UserDetailsService`, BCrypt, regras por URL e checagem de
+  dono do registro (403 ao acessar evento de outro organizador).
+- **Regras de negócio:** inscrição, cancelamento, presença, publicação e encerramento de eventos, certificado na tela e em
+  PDF (EX03), bloqueio de horários sobrepostos (EX02) e dados de exemplo (`DataLoader`).
+- **Telas Thymeleaf:** controllers, layout com fragments, formulários com validação por campo e mensagens flash.
+- **Melhorias de uso:** validação real do domínio do email com sugestão de correção, sugestão do próximo horário livre
+  ao criar atividade e bloqueio de datas no passado e de carga horária maior que a duração.
+- **Testes e entrega:** testes JUnit/Mockito/MockMvc (EX04), Docker Compose, Dockerfile e este README.
+
+### Iarley ([@iarleyandrade](https://github.com/iarleyandrade))
+
+Fez os ajustes finais e o último extra (PRs #14 e #15):
+
+- **Lista de espera (EX01):** quando as vagas acabam, a inscrição entra na fila em vez de ser recusada; ao cancelar uma
+  vaga confirmada, a primeira pessoa da fila é promovida. O organizador vê confirmados e fila separados, e o participante
+  vê o status em "Minhas inscrições". Testes novos em `InscricaoServiceTest`.
+- **Simplificação do login:** removeu a integração opcional com Keycloak, deixando só o login por formulário exigido
+  pela especificação, e acrescentou testes de conta inativa e logout em `SegurancaIntegracaoTest`.
+- **Interface:** nova marca do EventIF no cabeçalho e contador de vagas no formato `preenchidas/total` (com dois
+  dígitos) na página do evento.
+
+Rian revisou e integrou os PRs do Iarley.
 
 ---
 
@@ -106,7 +143,7 @@ Criados automaticamente na subida da aplicação (classe `DataLoader`):
 | 🙋 Participante | `participante2@eventif.com` | `part123` |
 
 **Dados de exemplo:** 2 categorias e 4 eventos. São dois **publicados**, de organizadores diferentes, um deles com uma
-atividade esgotada e duas no mesmo horário; um **encerrado**, com presença registrada para `participante@eventif.com`
+atividade esgotada (para testar a lista de espera) e duas no mesmo horário; um **encerrado**, com presença registrada para `participante@eventif.com`
 (certificado disponível); e um em **rascunho**.
 
 ---
@@ -157,16 +194,16 @@ Todas têm valor padrão; só é preciso mudar se o ambiente for diferente.
 
 ---
 
-## 👥 Quem faz o quê
+## 👥 Perfis e permissões
 
 | Funcionalidade | Visitante | Participante | Organizador | Admin |
 |---|:---:|:---:|:---:|:---:|
 | Ver eventos publicados | ✅ | ✅ | ✅ | ✅ |
 | Criar conta | ✅ | | | |
-| Inscrever-se, cancelar e ver "Minhas inscrições" | | ✅ | | |
+| Inscrever-se (ou entrar na lista de espera), cancelar e ver "Minhas inscrições" | | ✅ | | |
 | Emitir certificado (tela e PDF) | | ✅ | | |
 | Criar, editar, publicar e encerrar eventos e atividades | | | ✅ só os seus | |
-| Listar inscritos e registrar presença | | | ✅ só os seus | |
+| Listar inscritos e fila de espera, registrar presença | | | ✅ só os seus | |
 | Gerenciar categorias e usuários | | | | ✅ |
 
 ```mermaid
@@ -229,6 +266,7 @@ erDiagram
         Long id
         LocalDateTime dataHora
         boolean presente
+        boolean naListaDeEspera
     }
 ```
 
@@ -236,6 +274,7 @@ erDiagram
 - `TipoAtividade`: `PALESTRA`, `MINICURSO`, `OFICINA`
 - Os enums são gravados como texto (`@Enumerated(EnumType.STRING)`).
 - `INSCRICAO` tem restrição única `(usuario_id, atividade_id)`.
+- `naListaDeEspera` indica se a inscrição ocupa vaga ou aguarda na fila (EX01).
 - O certificado não é entidade: é montado a partir das inscrições com presença.
 
 ---
@@ -283,7 +322,7 @@ violada, o service lança `RegraNegocioException` e a mensagem aparece para o us
 | RF05–RF07 eventos e atividades | `OrganizadorController`, `EventoService`, `AtividadeService` |
 | RF08 inscritos e presença (checkboxes) | `organizador/inscritos.html`, `AtividadeService.registrarPresenca` |
 | RF09 página inicial paginada com filtro | `EventoService.listarPublicados`, `EventoRepository.findByStatus(..., Pageable)` |
-| RF10 detalhes com vagas restantes | `eventos/detalhe.html`, `Atividade.getVagasRestantes` |
+| RF10 detalhes com vagas preenchidas/total | `eventos/detalhe.html`, `Atividade.getVagasRestantes` |
 | RF11–RF13 inscrever, cancelar, minhas inscrições | `ParticipanteController`, `InscricaoService` |
 | RF14 certificado imprimível | `CertificadoService.gerar`, `participante/certificado.html` |
 
@@ -296,7 +335,8 @@ violada, o service lança `RegraNegocioException` e a mensagem aparece para o us
 |---|---|
 | RN01 email único | `UsuarioService.cadastrar` + `unique` na coluna |
 | RN02 datas do evento e da atividade | `EventoService.validarDatas`, `AtividadeService.validarHorario` |
-| RN03–RN05 publicado, sem duplicidade, com vagas | `InscricaoService.inscrever` (+ restrição única e lock pessimista) |
+| RN03–RN04 publicado, sem duplicidade | `InscricaoService.inscrever` (+ restrição única) |
+| RN05 controle de vagas | `InscricaoService.inscrever` com lock pessimista; sem vaga, a inscrição vai para a lista de espera (EX01) |
 | RN06 cancelamento antes do início | `InscricaoService.cancelar` |
 | RN07 certificado só em evento encerrado com presença | `CertificadoService.gerar` |
 
@@ -327,10 +367,18 @@ violada, o service lança `RegraNegocioException` e a mensagem aparece para o us
 
 | Extra | Situação |
 |---|---|
-| EX01 lista de espera | ❌ Não implementado |
+| **EX01** lista de espera | ✅ `InscricaoService.inscrever` e `cancelar` (fila por ordem de inscrição, promoção automática) |
 | **EX02** impedir horários sobrepostos | ✅ `InscricaoRepository.existeConflitoDeHorario` |
 | **EX03** certificado em PDF | ✅ Botão **PDF** em Minhas inscrições (`CertificadoService.gerarPdf`, OpenPDF) |
-| **EX04** testes JUnit | ✅ 67 testes (ver [Testes](#-testes)) |
+| **EX04** testes JUnit | ✅ 68 testes (ver [Testes](#-testes)) |
+
+### ⏳ Lista de espera
+
+- Atividade esgotada mostra o botão **Entrar na lista de espera** no lugar de **Esgotada**.
+- A fila segue a ordem de inscrição. Quando alguém com vaga confirmada cancela, o primeiro da fila passa a ter vaga, e
+  "Minhas inscrições" mostra **Vaga confirmada após cancelamento**.
+- Quem está na fila não ocupa vaga e não conta para o conflito de horário (EX02).
+- Na tela de inscritos, o organizador vê os confirmados e a fila separadamente.
 
 ### 📧 Email validado de verdade
 
@@ -355,6 +403,8 @@ evento e, ao mudar o início, o fim e a carga horária acompanham.
   substituído; ao retirar, ele volta.
 - Só é possível publicar evento com ao menos uma atividade. Evento ou atividade com inscritos não pode ser excluído, e
   não se reduz o número de vagas abaixo do de inscritos.
+- O login é só por formulário (RF02, RS01–RS03). Uma integração opcional com Keycloak chegou a ser feita e foi
+  removida para manter o escopo pedido.
 - Evento e atividade não começam no passado, e a carga horária não passa da duração da atividade.
 - A inscrição trava a linha da atividade (`@Lock(PESSIMISTIC_WRITE)`), para que duas pessoas não fiquem com a última
   vaga ao mesmo tempo.
@@ -373,7 +423,7 @@ Os testes usam H2 em memória e não precisam de PostgreSQL.
 
 | Classe | O que cobre |
 |---|---|
-| `InscricaoServiceTest` | RN03, RN04, RN05, RN06, EX02 e RS06 (Mockito) |
+| `InscricaoServiceTest` | RN03, RN04, RN06, EX01 (fila e promoção), EX02 e RS06 (Mockito) |
 | `RegrasDeDatasECertificadoTest` | RN02 e RN07 |
 | `ValidacoesDeDatasTest` | Datas no passado e carga horária × duração |
 | `SugestaoHorarioTest` | Sugestão do próximo horário livre |

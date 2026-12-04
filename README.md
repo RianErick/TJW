@@ -23,7 +23,7 @@ Divulgue eventos, receba inscrições em atividades, controle a presença e emit
 | | |
 |---|---|
 | 👥 **Equipe** | [Rian Erick](https://github.com/RianErick) e [Iarley](https://github.com/iarleyandrade) (ver [Quem fez o quê](#-quem-fez-o-quê)) |
-| 🎬 **Vídeo** | _link do vídeo (YouTube não listado / Google Drive)_ |
+| 🎬 **Vídeo** | [Assistir ao vídeo do projeto](https://drive.google.com/drive/folders/1qkK_9FGYeZ3Vh2SRDvAOOW9Sic86e2Lt?usp=sharing) |
 | 🚀 **Subir o projeto** | `docker compose up --build` → http://localhost:8080 |
 
 ## Sumário
